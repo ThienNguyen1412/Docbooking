@@ -6,7 +6,7 @@ import 'package:doctorbooking/models/user.dart';
 
 class AuthService {
   // Update this to match your backend
-  static const String baseUrl = "https://103f6194a519.ngrok-free.app/api/auth";
+  static const String baseUrl = "http://192.168.111.219:5101/api/auth";
 
   // Keys for SharedPreferences
   static const String _kTokenKey = 'auth_token';
@@ -40,7 +40,9 @@ class AuthService {
       // Try parse error message from server
       try {
         final body = jsonDecode(response.body);
-        final msg = (body is Map && body['message'] != null) ? body['message'] : response.body;
+        final msg = (body is Map && body['message'] != null)
+            ? body['message']
+            : response.body;
         throw Exception(msg);
       } catch (_) {
         throw Exception('Đăng ký thất bại. Status: ${response.statusCode}');
@@ -54,7 +56,11 @@ class AuthService {
 
   /// Login and persist token+user with a default validity of 2 days.
   /// Returns the User on success, otherwise throws an Exception.
-  Future<User> login(String email, String password, {Duration validity = const Duration(days: 2)}) async {
+  Future<User> login(
+    String email,
+    String password, {
+    Duration validity = const Duration(days: 2),
+  }) async {
     final url = Uri.parse('$baseUrl/login');
     try {
       final response = await http
@@ -69,7 +75,9 @@ class AuthService {
         // Attempt to extract server message
         try {
           final body = jsonDecode(response.body);
-          final msg = (body is Map && body['message'] != null) ? body['message'] : response.body;
+          final msg = (body is Map && body['message'] != null)
+              ? body['message']
+              : response.body;
           throw Exception(msg);
         } catch (_) {
           throw Exception('Đăng nhập thất bại. Status: ${response.statusCode}');
@@ -83,7 +91,8 @@ class AuthService {
       dynamic userJson;
       if (data is Map<String, dynamic>) {
         token = data['token'] ?? data['accessToken'] ?? data['data']?['token'];
-        userJson = data['user'] ?? data['data']?['user'] ?? data['data'] ?? data;
+        userJson =
+            data['user'] ?? data['data']?['user'] ?? data['data'] ?? data;
       } else {
         throw Exception('Unexpected login response format from server.');
       }
@@ -110,7 +119,9 @@ class AuthService {
       // Build User instance
       final Map<String, dynamic> userMap = (userJson is Map<String, dynamic>)
           ? userJson
-          : (userJson is String ? jsonDecode(userJson) as Map<String, dynamic> : Map<String, dynamic>.from(userJson));
+          : (userJson is String
+                ? jsonDecode(userJson) as Map<String, dynamic>
+                : Map<String, dynamic>.from(userJson));
 
       return User.fromJson(userMap);
     } on TimeoutException {
@@ -121,7 +132,11 @@ class AuthService {
   }
 
   /// Persist an already obtained token & user (useful if you get them elsewhere)
-  Future<void> persistLogin({required String token, required User user, Duration validity = const Duration(days: 2)}) async {
+  Future<void> persistLogin({
+    required String token,
+    required User user,
+    Duration validity = const Duration(days: 2),
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final expiryMillis = DateTime.now().add(validity).millisecondsSinceEpoch;
     await prefs.setString(_kTokenKey, token);
@@ -181,7 +196,9 @@ class AuthService {
   }
 
   /// Extend expiry by given duration (useful to refresh expiry on user activity)
-  Future<void> extendExpiry({Duration extendBy = const Duration(days: 2)}) async {
+  Future<void> extendExpiry({
+    Duration extendBy = const Duration(days: 2),
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final expiry = prefs.getInt(_kExpiryKey);
     if (expiry == null) return;

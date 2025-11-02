@@ -1,4 +1,5 @@
 import 'dart:io'; // MỚI: Cần thiết cho File
+import 'package:doctorbooking/screens/profile/patient_appointment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart'; // MỚI: Thư viện chọn ảnh
 import 'update_profile_screen.dart';
@@ -53,14 +54,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _authRole = user.role;
           // CẬP NHẬT: Gán ảnh đại diện "gốc" (từ auth service)
           // Giả sử model User của bạn có trường `avatarUrl`
-          
+
           // LỖI: Dòng "user.avatarUrl" gây lỗi vì class User (trong models/user.dart)
           // của bạn không có thuộc tính "avatarUrl".
           // _authAvatarUrl = user.avatarUrl ?? ''; // <--- DÒNG GÂY LỖI
-          
+
           // SỬA TẠM: Gán rỗng để hết lỗi.
           // Để sửa đúng, hãy mở 'models/user.dart' và thêm 'String? avatarUrl'.
-          _authAvatarUrl = ''; 
+          _authAvatarUrl = '';
         });
       } else {
         setState(() {
@@ -89,10 +90,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final User? user = await AuthService.instance.getUser();
       if (user == null) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Vui lòng đăng nhập để cập nhật thông tin.'),
-          backgroundColor: Colors.orange,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Vui lòng đăng nhập để cập nhật thông tin.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
         Navigator.of(context).pushNamedAndRemoveUntil('/login', (r) => false);
         return;
       }
@@ -103,12 +106,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (result != null && mounted) {
         await _loadUserFromAuth();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cập nhật thông tin thành công!'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Cập nhật thông tin thành công!'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Lỗi: $e')));
     } finally {
       if (mounted) setState(() => _isLoadingNavigate = false);
     }
@@ -121,7 +129,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       MaterialPageRoute(builder: (c) => const AdminHomeScreen()),
     );
   }
-
 
   Future<void> _pickAndUpdateAvatar() async {
     // 1. Yêu cầu người dùng chọn ảnh
@@ -136,7 +143,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {
       _tempAvatarPath = pickedFile.path;
     });
-
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -164,6 +170,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
     features.addAll([
+      _ProfileFeature(icon: Icons.calendar_today, title: 'Lịch hẹn tiêm vaccin của tôi', 
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (c) => const PatientVaccinAppointmentsPage()),
+          );
+        },
+      ),
       _ProfileFeature(
         icon: Icons.person_outline,
         title: 'Cập nhật thông tin',
@@ -173,21 +187,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
         icon: Icons.lock_outline,
         title: 'Đổi mật khẩu',
         onTap: () {
-          Navigator.push(context, MaterialPageRoute(builder: (c) => const ChangePasswordScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (c) => const ChangePasswordScreen()),
+          );
         },
       ),
       _ProfileFeature(
         icon: Icons.support_agent_outlined,
         title: 'Hỗ trợ & Trợ giúp',
         onTap: () {
-          Navigator.push(context, MaterialPageRoute(builder: (c) => const SupportScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (c) => const SupportScreen()),
+          );
         },
       ),
       _ProfileFeature(
         icon: Icons.policy_outlined,
         title: 'Điều khoản & Chính sách',
         onTap: () {
-           Navigator.push(context, MaterialPageRoute(builder: (c) => const TermsAndPolicyScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (c) => const TermsAndPolicyScreen()),
+          );
         },
       ),
     ]);
@@ -195,7 +218,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: const Text('Hồ Sơ Của Tôi', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'Hồ Sơ Của Tôi',
+          style: TextStyle(color: Colors.white),
+        ),
         backgroundColor: Colors.blue.shade800,
         elevation: 0,
         automaticallyImplyLeading: false,
@@ -209,7 +235,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   name: displayName,
                   email: displayEmail,
                   authAvatarUrl: _authAvatarUrl,
-                  tempAvatarPath: _tempAvatarPath, // Biến static sẽ được đọc ở đây
+                  tempAvatarPath:
+                      _tempAvatarPath, // Biến static sẽ được đọc ở đây
                   onEditAvatar: _pickAndUpdateAvatar,
                 ),
                 const SizedBox(height: 20),
@@ -247,12 +274,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (tempAvatarPath.isNotEmpty) {
       backgroundImage = FileImage(File(tempAvatarPath));
     } else {
-      final bool hasValidAuthAvatar = authAvatarUrl.isNotEmpty && (authAvatarUrl.startsWith('http') || authAvatarUrl.startsWith('https:'));
+      final bool hasValidAuthAvatar =
+          authAvatarUrl.isNotEmpty &&
+          (authAvatarUrl.startsWith('http') ||
+              authAvatarUrl.startsWith('https:'));
       if (hasValidAuthAvatar) {
         backgroundImage = NetworkImage(authAvatarUrl);
       } else {
         // CẬP NHẬT: Dùng ảnh rùa làm ảnh mẫu nếu không có gì
-        backgroundImage = const NetworkImage('https://img.lovepik.com/free-png/20220101/lovepik-tortoise-png-image_401154498_wh860.png');
+        backgroundImage = const NetworkImage(
+          'https://img.lovepik.com/free-png/20220101/lovepik-tortoise-png-image_401154498_wh860.png',
+        );
       }
     }
     // Ưu tiên 3: Nếu (backgroundImage == null), child (chữ cái) sẽ hiển thị
@@ -271,12 +303,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               CircleAvatar(
                 radius: 40,
                 backgroundColor: Colors.blue.shade100, // Màu nền fallback
-                backgroundImage: backgroundImage, // CẬP NHẬT: Dùng 1 imageProvider
+                backgroundImage:
+                    backgroundImage, // CẬP NHẬT: Dùng 1 imageProvider
                 // Chỉ hiển thị chữ nếu không có ảnh nào (kể cả ảnh mẫu)
-                child: (backgroundImage == null) 
+                child: (backgroundImage == null)
                     ? Text(
                         initials.isNotEmpty ? initials : '?',
-                        style: TextStyle(fontSize: 30, color: Colors.blue.shade800, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 30,
+                          color: Colors.blue.shade800,
+                          fontWeight: FontWeight.bold,
+                        ),
                       )
                     : null,
               ),
@@ -293,7 +330,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Icon(Icons.edit, size: 18, color: Colors.blue),
                   ),
                 ),
-              )
+              ),
             ],
           ),
           const SizedBox(width: 20),
@@ -312,10 +349,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 6),
                 Text(
                   email.isNotEmpty ? email : '',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Colors.white70,
-                  ),
+                  style: const TextStyle(fontSize: 16, color: Colors.white70),
                 ),
               ],
             ),
@@ -330,7 +364,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final parts = fullName.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty) return '';
     if (parts.length == 1) return parts[0].substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
+    return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
+        .toUpperCase();
   }
 
   Widget _buildFeaturesList(List<_ProfileFeature> features) {
@@ -349,11 +384,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return ListTile(
               leading: Icon(feature.icon, color: Colors.blue.shade700),
               title: Text(feature.title, style: const TextStyle(fontSize: 16)),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+              trailing: const Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: Colors.grey,
+              ),
               onTap: feature.onTap,
             );
           },
-          separatorBuilder: (context, index) => const Divider(height: 1, indent: 16, endIndent: 16),
+          separatorBuilder: (context, index) =>
+              const Divider(height: 1, indent: 16, endIndent: 16),
         ),
       ),
     );
@@ -370,14 +410,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           leading: const Icon(Icons.logout, color: Colors.red),
           title: const Text(
             'Đăng xuất',
-            style: TextStyle(color: Colors.red, fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: Colors.red,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           onTap: () {
             showDialog(
               context: context,
               builder: (ctx) => AlertDialog(
                 title: const Text('Xác nhận Đăng xuất'),
-                content: const Text('Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?'),
+                content: const Text(
+                  'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?',
+                ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(),
@@ -389,11 +435,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       await AuthService.instance.clearAuth();
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Bạn đã đăng xuất.'), backgroundColor: Colors.green),
+                        const SnackBar(
+                          content: Text('Bạn đã đăng xuất.'),
+                          backgroundColor: Colors.green,
+                        ),
                       );
-                      Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+                      Navigator.of(
+                        context,
+                      ).pushNamedAndRemoveUntil('/login', (route) => false);
                     },
-                    child: const Text('Đăng xuất', style: TextStyle(color: Colors.red)),
+                    child: const Text(
+                      'Đăng xuất',
+                      style: TextStyle(color: Colors.red),
+                    ),
                   ),
                 ],
               ),
@@ -416,4 +470,3 @@ class _ProfileFeature {
     required this.onTap,
   });
 }
-

@@ -5,7 +5,7 @@ import 'admin_appointment/admin_appointment_screen.dart';
 import 'admin_doctor/admin_doctor_screen.dart';
 import 'admin_service/admin_service_screen.dart';
 import 'admin_user_screen.dart';
-
+import 'admin_vaccin/admin_vaccin_screen.dart';
 // ----------------------------------------------------
 // 1. Màn hình chính Admin Home
 // ----------------------------------------------------
@@ -77,6 +77,11 @@ class _AdminDashboardHomeState extends State<_AdminDashboardHome> {
         'title': 'Quản lý Người dùng',
         'icon': Icons.people,
         'body': const AdminUserScreen()
+      },
+      {
+        'title': 'Quản lý Vaccin và Lịch tiêm',
+        'icon': Icons.category,
+        'body': const AdminVaccinScreen()
       },
       {
         'title': 'Quản lý Dịch vụ/Gói khám',

@@ -7,13 +7,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 
 class UserService {
-  static const String baseUrl = "https://103f6194a519.ngrok-free.app/api/user";
+  static const String baseUrl = "http://192.168.111.219:5101/api/user";
   static const Duration _timeout = Duration(seconds: 15);
 
   // Try multiple keys for backwards compatibility with different token keys
   Future<String?> _getTokenFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final keysToTry = ['token', 'auth_token', 'authToken', 'accessToken', 'Authorization'];
+    final keysToTry = [
+      'token',
+      'auth_token',
+      'authToken',
+      'accessToken',
+      'Authorization',
+    ];
     for (final key in keysToTry) {
       final t = prefs.getString(key);
       if (t != null && t.isNotEmpty) return t;
@@ -24,7 +30,10 @@ class UserService {
       try {
         final decoded = jsonDecode(rawUser);
         if (decoded is Map<String, dynamic>) {
-          final v = decoded['token'] ?? decoded['accessToken'] ?? decoded['authToken'];
+          final v =
+              decoded['token'] ??
+              decoded['accessToken'] ??
+              decoded['authToken'];
           if (v is String && v.isNotEmpty) return v;
         }
       } catch (_) {}
@@ -35,7 +44,9 @@ class UserService {
   Future<Map<String, String>> _authHeaders() async {
     final token = await _getTokenFromPrefs();
     if (token == null || token.isEmpty) {
-      throw Exception('Authentication token not found. Vui lòng đăng nhập lại.');
+      throw Exception(
+        'Authentication token not found. Vui lòng đăng nhập lại.',
+      );
     }
     return {
       'Content-Type': 'application/json',
@@ -48,7 +59,9 @@ class UserService {
     try {
       final decoded = jsonDecode(body);
       if (decoded is Map<String, dynamic>) {
-        return decoded['message']?.toString() ?? decoded['error']?.toString() ?? decoded['detail']?.toString();
+        return decoded['message']?.toString() ??
+            decoded['error']?.toString() ??
+            decoded['detail']?.toString();
       }
     } catch (_) {}
     return null;
@@ -56,10 +69,14 @@ class UserService {
 
   Map<String, dynamic> _normalizeUserJson(dynamic jsonBody) {
     if (jsonBody is Map<String, dynamic>) {
-      if (jsonBody['data'] is Map && (jsonBody['data']['id'] != null || jsonBody['data']['fullName'] != null)) {
+      if (jsonBody['data'] is Map &&
+          (jsonBody['data']['id'] != null ||
+              jsonBody['data']['fullName'] != null)) {
         return Map<String, dynamic>.from(jsonBody['data'] as Map);
       }
-      if (jsonBody['user'] is Map && (jsonBody['user']['id'] != null || jsonBody['user']['fullName'] != null)) {
+      if (jsonBody['user'] is Map &&
+          (jsonBody['user']['id'] != null ||
+              jsonBody['user']['fullName'] != null)) {
         return Map<String, dynamic>.from(jsonBody['user'] as Map);
       }
       return jsonBody;
@@ -81,7 +98,10 @@ class UserService {
           .put(
             url,
             headers: headers,
-            body: jsonEncode({'oldPassword': oldPassword, 'newPassword': newPassword}),
+            body: jsonEncode({
+              'oldPassword': oldPassword,
+              'newPassword': newPassword,
+            }),
           )
           .timeout(_timeout);
 
@@ -90,9 +110,13 @@ class UserService {
       }
 
       final msg = _extractMessage(response.body);
-      throw Exception(msg ?? 'Thay đổi mật khẩu thất bại. Status: ${response.statusCode}');
+      throw Exception(
+        msg ?? 'Thay đổi mật khẩu thất bại. Status: ${response.statusCode}',
+      );
     } on SocketException {
-      throw Exception('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+      throw Exception(
+        'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+      );
     } on TimeoutException {
       throw Exception('Yêu cầu quá thời gian. Vui lòng thử lại.');
     }
@@ -114,10 +138,14 @@ class UserService {
         throw Exception('Unauthorized. Please log in again.');
       } else {
         final msg = _extractMessage(response.body);
-        throw Exception(msg ?? 'Failed to load user data. Status: ${response.statusCode}');
+        throw Exception(
+          msg ?? 'Failed to load user data. Status: ${response.statusCode}',
+        );
       }
     } on SocketException {
-      throw Exception('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+      throw Exception(
+        'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+      );
     } on TimeoutException {
       throw Exception('Yêu cầu quá thời gian. Vui lòng thử lại.');
     }
@@ -156,10 +184,15 @@ class UserService {
         return User.fromJson(_normalizeUserJson(jsonBody));
       } else {
         final msg = _extractMessage(response.body);
-        throw Exception(msg ?? 'Failed to update user information. Status: ${response.statusCode}');
+        throw Exception(
+          msg ??
+              'Failed to update user information. Status: ${response.statusCode}',
+        );
       }
     } on SocketException {
-      throw Exception('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+      throw Exception(
+        'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+      );
     } on TimeoutException {
       throw Exception('Yêu cầu quá thời gian. Vui lòng thử lại.');
     }
@@ -175,7 +208,15 @@ class UserService {
     DateTime birthDay,
     String gender,
   ) {
-    return updateUserInfo(id, fullName, email, phone, address, birthDay, gender);
+    return updateUserInfo(
+      id,
+      fullName,
+      email,
+      phone,
+      address,
+      birthDay,
+      gender,
+    );
   }
 
   // Get current user
@@ -192,24 +233,35 @@ class UserService {
         throw Exception('Unauthorized. Please log in again.');
       } else {
         final msg = _extractMessage(response.body);
-        throw Exception(msg ?? 'Failed to load current user data. Status: ${response.statusCode}');
+        throw Exception(
+          msg ??
+              'Failed to load current user data. Status: ${response.statusCode}',
+        );
       }
     } on SocketException {
-      throw Exception('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+      throw Exception(
+        'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+      );
     } on TimeoutException {
       throw Exception('Yêu cầu quá thời gian. Vui lòng thử lại.');
     }
   }
 
   // Get list of users (supports different response formats)
-  Future<List<User>> getAllUsers({int? page, int? pageSize, String? query}) async {
+  Future<List<User>> getAllUsers({
+    int? page,
+    int? pageSize,
+    String? query,
+  }) async {
     try {
       final headers = await _authHeaders();
-      final uri = Uri.parse(baseUrl).replace(queryParameters: {
-        if (page != null) 'page': page.toString(),
-        if (pageSize != null) 'pageSize': pageSize.toString(),
-        if (query != null && query.isNotEmpty) 'q': query,
-      });
+      final uri = Uri.parse(baseUrl).replace(
+        queryParameters: {
+          if (page != null) 'page': page.toString(),
+          if (pageSize != null) 'pageSize': pageSize.toString(),
+          if (query != null && query.isNotEmpty) 'q': query,
+        },
+      );
 
       final response = await http.get(uri, headers: headers).timeout(_timeout);
 
@@ -227,10 +279,12 @@ class UserService {
           } else if (decoded['items'] is List) {
             rawList = decoded['items'] as List;
           } else {
-            rawList = decoded.values.firstWhere(
-              (v) => v is List,
-              orElse: () => <dynamic>[],
-            ) as List<dynamic>;
+            rawList =
+                decoded.values.firstWhere(
+                      (v) => v is List,
+                      orElse: () => <dynamic>[],
+                    )
+                    as List<dynamic>;
           }
         } else {
           throw Exception('Unexpected response format from server.');
@@ -241,9 +295,13 @@ class UserService {
             return User.fromJson(_normalizeUserJson(e));
           } else if (e is String) {
             final parsed = jsonDecode(e);
-            return User.fromJson(_normalizeUserJson(parsed as Map<String, dynamic>));
+            return User.fromJson(
+              _normalizeUserJson(parsed as Map<String, dynamic>),
+            );
           } else {
-            return User.fromJson(_normalizeUserJson(Map<String, dynamic>.from(e as Map)));
+            return User.fromJson(
+              _normalizeUserJson(Map<String, dynamic>.from(e as Map)),
+            );
           }
         }).toList();
 
@@ -252,10 +310,14 @@ class UserService {
         return <User>[];
       } else {
         final msg = _extractMessage(response.body);
-        throw Exception(msg ?? 'Failed to load users: HTTP ${response.statusCode}');
+        throw Exception(
+          msg ?? 'Failed to load users: HTTP ${response.statusCode}',
+        );
       }
     } on SocketException {
-      throw Exception('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+      throw Exception(
+        'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+      );
     } on TimeoutException {
       throw Exception('Yêu cầu quá thời gian. Vui lòng thử lại.');
     }
@@ -266,7 +328,9 @@ class UserService {
     final url = Uri.parse('$baseUrl/$id');
     try {
       final headers = await _authHeaders();
-      final response = await http.delete(url, headers: headers).timeout(_timeout);
+      final response = await http
+          .delete(url, headers: headers)
+          .timeout(_timeout);
 
       if (response.statusCode == 200 || response.statusCode == 204) {
         if (response.body.isEmpty) return 'Xóa người dùng thành công.';
@@ -274,10 +338,14 @@ class UserService {
         return jsonData['message'] ?? 'Xóa người dùng thành công.';
       } else {
         final msg = _extractMessage(response.body);
-        throw Exception(msg ?? 'Không thể xóa người dùng. Status: ${response.statusCode}');
+        throw Exception(
+          msg ?? 'Không thể xóa người dùng. Status: ${response.statusCode}',
+        );
       }
     } on SocketException {
-      throw Exception('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+      throw Exception(
+        'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.',
+      );
     } on TimeoutException {
       throw Exception('Yêu cầu quá thời gian. Vui lòng thử lại.');
     }
